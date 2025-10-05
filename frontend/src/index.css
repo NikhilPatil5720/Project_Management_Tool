@@ -1,0 +1,65 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Drag and Drop Styles */
+* {
+  box-sizing: border-box;
+}
+
+/* Ensure drag and drop works properly */
+[data-react-beautiful-dnd-drag-handle-draggable-id] {
+  cursor: grab !important;
+}
+
+[data-react-beautiful-dnd-drag-handle-draggable-id]:active {
+  cursor: grabbing !important;
+}
+
+/* Prevent text selection during drag */
+[data-react-beautiful-dnd-draggable] {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+/* Ensure droppable areas are properly sized */
+[data-react-beautiful-dnd-droppable] {
+  position: relative;
+  min-height: 200px;
+}
+
+/* Fix for drag and drop issues */
+.react-beautiful-dnd-draggable {
+  position: relative !important;
+}
+
+.react-beautiful-dnd-droppable {
+  position: relative !important;
+  overflow: visible !important;
+}
+
+/* Ensure drag handles work properly */
+[data-react-beautiful-dnd-drag-handle] {
+  pointer-events: auto !important;
+}
+
+/* Fix for touch devices */
+@media (pointer: coarse) {
+  [data-react-beautiful-dnd-drag-handle-draggable-id] {
+    touch-action: none !important;
+  }
+}
+
+/* Ensure proper drag behavior */
+[data-react-beautiful-dnd-draggable] {
+  will-change: transform !important;
+}
+
+/* Fix for Firefox */
+@-moz-document url-prefix() {
+  [data-react-beautiful-dnd-draggable] {
+    transform: translateZ(0) !important;
+  }
+}

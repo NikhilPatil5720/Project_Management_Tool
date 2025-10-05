@@ -1,0 +1,28 @@
+// src/controllers/boardController.js
+import Board from '../models/Board.js';
+import Task from '../models/Task.js';
+
+export const getBoardsForProject = async (req, res) => {
+  try {
+    const boards = await Board.find({ project: req.params.projectId }).sort('position');
+    res.json(boards);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Failed to get boards' });
+  }
+};
+
+export const createBoard = async (req, res) => {
+  try {
+    const board = new Board({
+      project: req.params.projectId,
+      name: req.body.name,
+      position: req.body.position || 0
+    });
+    await board.save();
+    res.json(board);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Failed to create board' });
+  }
+};
