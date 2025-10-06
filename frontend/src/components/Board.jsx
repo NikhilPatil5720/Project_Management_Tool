@@ -65,11 +65,11 @@ export default function Board({ board, projectId, onShowNotification }) {
   }, [tasks, searchQuery, priorityFilter, statusFilter, assigneeFilter]);
 
   return (
-    <div className="bg-slate-100 dark:bg-gray-800 p-3 rounded min-w-[280px] min-h-[400px] flex flex-col transition-colors duration-200">
+    <div className="bg-gray-200/80 dark:bg-gray-700/80 p-3 rounded-lg min-h-[400px] flex flex-col transition-colors duration-200 w-full">
       <div className="flex justify-between items-center mb-2">
-        <h4 className="font-semibold text-gray-900 dark:text-white">{board.name}</h4>
-        <span className="text-xs text-slate-500 dark:text-gray-400">
-          {filteredTasks.length} / {tasks.length}
+        <h4 className="font-semibold text-gray-800 dark:text-white">{board.name}</h4>
+        <span className="text-xs text-gray-600 dark:text-gray-300">
+          {filteredTasks.length}
         </span>
       </div>
 
