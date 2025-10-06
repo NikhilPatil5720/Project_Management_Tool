@@ -38,14 +38,14 @@ export default function TaskCard({ task, projectId, onClick, index }) {
           ref={provided.innerRef}
           {...provided.draggableProps}
           {...provided.dragHandleProps}
-          className={`bg-white dark:bg-gray-700 rounded p-3 shadow-sm hover:shadow-md transition-all duration-200 select-none ${
-            snapshot.isDragging ? 'shadow-lg rotate-2 scale-105' : ''
+          className={`bg-white dark:bg-gray-800 rounded-md p-3 shadow hover:shadow-lg transition-all duration-200 select-none ${
+            snapshot.isDragging ? 'shadow-xl rotate-3 scale-105' : ''
           }`}
           onClick={() => onClick(currentTask)}
           style={{ ...provided.draggableProps.style }}
         >
           <div className="flex items-center justify-between mb-2">
-            <h3 className="font-medium text-gray-900 dark:text-white">{currentTask.title}</h3>
+            <h3 className="font-medium text-gray-800 dark:text-gray-100">{currentTask.title}</h3>
             <div className="flex items-center space-x-2">
               {currentTask.priority && (
                 <span className={`text-xs px-2 py-1 rounded ${
