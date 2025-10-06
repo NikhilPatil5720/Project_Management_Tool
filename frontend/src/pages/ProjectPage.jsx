@@ -155,7 +155,7 @@ export default function ProjectPage() {
   if (!project) return <div className="p-6 text-red-600">Project not found</div>;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
+    <div className="min-h-screen bg-blue-600 dark:bg-blue-800 transition-colors duration-200">
       {notification && (
         <div className="fixed top-4 right-4 z-50">
           <Notification
@@ -174,10 +174,10 @@ export default function ProjectPage() {
       <div className="p-4 md:p-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
           <div className="flex-1">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{project.name}</h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400">{project.description}</p>
+            <h1 className="text-2xl font-bold text-white">{project.name}</h1>
+            <p className="text-sm text-blue-100">{project.description}</p>
             <button
-              className="mt-2 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+              className="mt-2 px-4 py-2 bg-white/20 text-white rounded hover:bg-white/30"
               onClick={() => {
                 console.log('Test notification button clicked');
                 showNotification('Test notification', 'info');
@@ -193,7 +193,7 @@ export default function ProjectPage() {
         </div>
 
         <DragDropContext onDragEnd={handleDragEnd}>
-          <div className="flex gap-4 overflow-x-auto pb-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-6">
             {boards.map(board => (
               <Board
                 key={board._id}
@@ -202,8 +202,7 @@ export default function ProjectPage() {
                 onShowNotification={showNotification}
               />
             ))}
-
-            <div className="min-w-[280px] p-3">
+            <div className="p-3">
               <CreateBoardForm
                 projectId={projectId}
                 onCreated={(board) => {
