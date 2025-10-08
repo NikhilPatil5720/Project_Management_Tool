@@ -1,9 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { getUser, logout } from '../utils/auth';
+import { getUser, logout, getUserRole } from '../utils/auth'; // Import getUserRole
 
 export default function Layout({ children }){
   const user = getUser();
+  const userRole = getUserRole(); // Get the user's role
+
   return (
     <div className="min-h-screen">
       <header className="bg-white shadow-sm">
@@ -12,6 +14,10 @@ export default function Layout({ children }){
           <nav className="space-x-4">
             {user ? (
               <>
+                <Link to="/profile" className="text-sm">Profile</Link> {/* Link to profile */}
+                {userRole === 'Admin' && (
+                  <Link to="/admin/users" className="text-sm">Admin</Link> {/* Admin link */}
+                )}
                 <span className="text-sm">{user.name || user.email}</span>
                 <button className="ml-3 text-sm text-red-500" onClick={()=>{ logout(); window.location.href='/login'; }}>Logout</button>
               </>

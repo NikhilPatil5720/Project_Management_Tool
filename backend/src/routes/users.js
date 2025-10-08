@@ -1,19 +1,27 @@
 // routes/users.js
 import express from 'express';
-import User from '../models/User.js'; // your Mongoose user model
-import  authMiddleware  from '../middleware/auth.js'; // if you want auth
+import {
+  getUserProfile,
+  updateUserProfile,
+  changePassword,
+  getUsers,
+  updateUserRole,
+  deleteUser,
+  getUserAnalytics,
+} from '../controllers/userController.js';
+import authMiddleware, { authorize } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// GET /api/users
-router.get('/', authMiddleware, async (req, res) => {
-  try {
-    const users = await User.find({}, '_id name email'); // return only necessary fields
-    res.json(users);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: 'Failed to load users' });
-  }
-});
+router.route('/profile').get(authMiddleware, getUserProfile).put(authMiddleware, updateUserProfile);
+router.put('/change-password', authMiddleware, changePassword);
+
+// Admin routes
+router.route('/').get(authMiddleware, authorize('Admin'), getUsers);
+router.get('/admin/analytics', authMiddleware, authorize('Admin'), getUserAnalytics);
+router
+  .route('/:id')
+  .delete(authMiddleware, authorize('Admin'), deleteUser)
+  .put(authMiddleware, authorize('Admin'), updateUserRole);
 
 export default router;

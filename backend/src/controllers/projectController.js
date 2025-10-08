@@ -2,6 +2,7 @@
 import Project from '../models/Project.js';
 import Board from '../models/Board.js';
 import User from '../models/User.js';
+import Task from '../models/Task.js';
 
 export const createProject = async (req, res) => {
   try {
@@ -59,6 +60,107 @@ export const getProjectMembers = async (req, res) => {
     res.json(members);
   } catch (err) {
     console.error('Error in getProjectMembers:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+// @desc    Get all projects (Admin only)
+// @route   GET /api/projects/admin/all
+// @access  Private/Admin
+export const getAllProjects = async (req, res) => {
+  try {
+    const projects = await Project.find({})
+      .populate('members.user', 'name email role')
+      .sort({ createdAt: -1 });
+
+    // Add project statistics
+    const projectsWithStats = await Promise.all(
+      projects.map(async (project) => {
+        const boards = await Board.find({ project: project._id });
+        const boardIds = boards.map(board => board._id);
+        
+        const totalTasks = await Task.countDocuments({ board: { $in: boardIds } });
+        const completedTasks = await Task.countDocuments({ 
+          board: { $in: boardIds }, 
+          status: 'Done' 
+        });
+
+        return {
+          ...project.toObject(),
+          stats: {
+            totalTasks,
+            completedTasks,
+            completionRate: totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0,
+            totalBoards: boards.length,
+            totalMembers: project.members.length
+          }
+        };
+      })
+    );
+
+    res.json(projectsWithStats);
+  } catch (err) {
+    console.error('Error in getAllProjects:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+// @desc    Get project analytics overview
+// @route   GET /api/projects/admin/analytics
+// @access  Private/Admin
+export const getProjectAnalytics = async (req, res) => {
+  try {
+    const totalProjects = await Project.countDocuments({});
+    const totalUsers = await User.countDocuments({});
+    
+    // Get projects created in last 30 days
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    const recentProjects = await Project.countDocuments({
+      createdAt: { $gte: thirtyDaysAgo }
+    });
+
+    // Get all projects with task counts
+    const projects = await Project.find({});
+    let totalTasks = 0;
+    let completedTasks = 0;
+
+    for (const project of projects) {
+      const boards = await Board.find({ project: project._id });
+      const boardIds = boards.map(board => board._id);
+      
+      const projectTotalTasks = await Task.countDocuments({ board: { $in: boardIds } });
+      const projectCompletedTasks = await Task.countDocuments({ 
+        board: { $in: boardIds }, 
+        status: 'Done' 
+      });
+
+      totalTasks += projectTotalTasks;
+      completedTasks += projectCompletedTasks;
+    }
+
+    // Get user activity (users who created projects recently)
+    const activeUsers = await Project.distinct('members.user', {
+      createdAt: { $gte: thirtyDaysAgo }
+    });
+
+    const analytics = {
+      overview: {
+        totalProjects,
+        totalUsers,
+        totalTasks,
+        completedTasks,
+        completionRate: totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0
+      },
+      recent: {
+        recentProjects,
+        activeUsers: activeUsers.length
+      }
+    };
+
+    res.json(analytics);
+  } catch (err) {
+    console.error('Error in getProjectAnalytics:', err);
     res.status(500).json({ message: 'Server error' });
   }
 };

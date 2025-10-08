@@ -25,8 +25,8 @@ export default function Register(){
     setLoading(true);
     try {
       const res = await api.post('/auth/register', form);
-      const { token, user } = res.data;
-      saveAuth(token, user);
+      const { token, user, role } = res.data;
+      saveAuth(token, user, role);
       window.location.href = '/';
     } catch (err) {
       setError(err.response?.data?.message || err.message);

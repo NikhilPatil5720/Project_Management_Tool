@@ -24,8 +24,8 @@ export default function Login(){
     setLoading(true);
     try {
       const res = await api.post('/auth/login', form);
-      const { token, user } = res.data;
-      saveAuth(token, user);
+      const { token, user, role } = res.data; // Destructure role from response
+      saveAuth(token, user, role); // Pass role to saveAuth
       window.location.href = '/';
     } catch (err) {
       setError(err.response?.data?.message || err.message);

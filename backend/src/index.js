@@ -9,6 +9,7 @@ import boardRoutes from './routes/boards.js';
 import taskRoutes from './routes/tasks.js';
 import commentRoutes from './routes/comments.js';
 import userRoutes from './routes/users.js';
+import teamRoutes from './routes/teams.js';
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.use('/api/projects', boardRoutes); // boards endpoints use /api/:projectId/b
 app.use('/api/tasks', taskRoutes);
 app.use('/api', commentRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/teams', teamRoutes);
 
 // Connect DB
 connectDB(process.env.MONGO_URI);

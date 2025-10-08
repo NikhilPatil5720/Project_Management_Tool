@@ -151,5 +151,11 @@ export const getProjectMembers = (projectId) => api.get(`/projects/${projectId}/
 export const login = (payload) => api.post('/auth/login', payload);
 export const register = (payload) => api.post('/auth/register', payload);
 
+// User APIs
+export const getUserProfile = () => api.get('/users/profile');
+export const updateUserProfile = (payload) => api.put('/users/profile', payload);
+export const changePassword = (payload) => api.put('/users/change-password', payload);
+
+
 // Default export: raw axios instance (optional)
 export default api;
