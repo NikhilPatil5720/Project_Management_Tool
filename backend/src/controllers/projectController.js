@@ -164,3 +164,135 @@ export const getProjectAnalytics = async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 };
+
+// @desc    Add member to project
+// @route   POST /api/projects/:id/members
+// @access  Private (Admin only)
+export const addProjectMember = async (req, res) => {
+  console.log('addProjectMember called with:', { projectId: req.params.id, body: req.body });
+  try {
+    const { email, role = 'member' } = req.body;
+    const projectId = req.params.id;
+
+    // Find project and check if user is admin
+    const project = await Project.findById(projectId).populate('members.user', 'name email');
+    if (!project) {
+      return res.status(404).json({ message: 'Project not found' });
+    }
+
+    // Check if current user is project admin
+    const isAdmin = project.members.some(m => 
+      m.user._id.toString() === req.user._id.toString() && m.role === 'admin'
+    );
+    if (!isAdmin) {
+      return res.status(403).json({ message: 'Only project admins can add members' });
+    }
+
+    // Find user by email
+    const userToAdd = await User.findOne({ email: email.toLowerCase() });
+    if (!userToAdd) {
+      return res.status(404).json({ message: 'User not found with this email' });
+    }
+
+    // Check if user is already a member
+    const isAlreadyMember = project.members.some(m => 
+      m.user._id.toString() === userToAdd._id.toString()
+    );
+    if (isAlreadyMember) {
+      return res.status(400).json({ message: 'User is already a project member' });
+    }
+
+    // Add member to project
+    project.members.push({ user: userToAdd._id, role });
+    await project.save();
+
+    // Return updated member list
+    const updatedProject = await Project.findById(projectId).populate('members.user', 'name email');
+    const members = updatedProject.members.map(m => ({
+      _id: m.user._id,
+      name: m.user.name,
+      email: m.user.email,
+      role: m.role
+    }));
+
+    res.json({ message: 'Member added successfully', members });
+  } catch (err) {
+    console.error('Error in addProjectMember:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+// @desc    Remove member from project
+// @route   DELETE /api/projects/:id/members/:userId
+// @access  Private (Admin only)
+export const removeProjectMember = async (req, res) => {
+  try {
+    const { id: projectId, userId } = req.params;
+
+    // Find project
+    const project = await Project.findById(projectId).populate('members.user', 'name email');
+    if (!project) {
+      return res.status(404).json({ message: 'Project not found' });
+    }
+
+    // Check if current user is project admin
+    const isAdmin = project.members.some(m => 
+      m.user._id.toString() === req.user._id.toString() && m.role === 'admin'
+    );
+    if (!isAdmin) {
+      return res.status(403).json({ message: 'Only project admins can remove members' });
+    }
+
+    // Check if trying to remove themselves
+    if (userId === req.user._id.toString()) {
+      return res.status(400).json({ message: 'You cannot remove yourself from the project' });
+    }
+
+    // Check if member exists
+    const memberIndex = project.members.findIndex(m => m.user._id.toString() === userId);
+    if (memberIndex === -1) {
+      return res.status(404).json({ message: 'Member not found in this project' });
+    }
+
+    // Remove member
+    project.members.splice(memberIndex, 1);
+    await project.save();
+
+    // Return updated member list
+    const updatedProject = await Project.findById(projectId).populate('members.user', 'name email');
+    const members = updatedProject.members.map(m => ({
+      _id: m.user._id,
+      name: m.user.name,
+      email: m.user.email,
+      role: m.role
+    }));
+
+    res.json({ message: 'Member removed successfully', members });
+  } catch (err) {
+    console.error('Error in removeProjectMember:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+// @desc    Search users by email for invitation
+// @route   GET /api/projects/search-users?email=query
+// @access  Private
+export const searchUsers = async (req, res) => {
+  try {
+    const { email } = req.query;
+    
+    if (!email || email.length < 2) {
+      return res.json([]);
+    }
+
+    // Search users by email (case-insensitive, partial match)
+    const users = await User.find({
+      email: { $regex: email, $options: 'i' }
+    }).select('name email').limit(10);
+
+    res.json(users);
+  } catch (err) {
+    console.error('Error in searchUsers:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+};

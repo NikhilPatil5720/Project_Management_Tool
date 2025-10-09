@@ -1,12 +1,12 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Droppable, Draggable } from 'react-beautiful-dnd';
-import { getTasksForBoard, createTask, getProjectMembers, deleteBoard } from '../lib/api';
+import { getTasksForBoard, createTask, getProjectMembers, deleteBoard, updateBoard } from '../lib/api';
 import TaskCard from './TaskCard';
 import CreateTaskForm from './CreateTaskForm';
 import TaskModal from './TaskModal';
 import TaskFilters from './TaskFilters';
 
-export default function Board({ board, projectId, onShowNotification, onBoardDeleted, index }) {
+export default function Board({ board, projectId, onShowNotification, onBoardDeleted, onBoardUpdated, index }) {
   const [tasks, setTasks] = useState([]);
   const [openTask, setOpenTask] = useState(null);
   const [projectMembers, setProjectMembers] = useState([]);
@@ -16,6 +16,8 @@ export default function Board({ board, projectId, onShowNotification, onBoardDel
   const [assigneeFilter, setAssigneeFilter] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedName, setEditedName] = useState(board.name);
 
   const load = async () => {
     try {
@@ -30,13 +32,18 @@ export default function Board({ board, projectId, onShowNotification, onBoardDel
   useEffect(() => { 
     load();
     // Load project members for assignee filter
+    const loadMembers = async () => {
+      try {
+        const res = await getProjectMembers(projectId);
+        setProjectMembers(res.data || []);
+      } catch (err) {
+        console.error('load members', err);
+        onShowNotification('Failed to load project members', 'error');
+      }
+    };
+    
     if (projectId) {
-      getProjectMembers(projectId)
-        .then(res => setProjectMembers(res.data || []))
-        .catch(err => {
-          console.error('load members', err);
-          onShowNotification('Failed to load project members', 'error');
-        });
+      loadMembers();
     }
   }, [board._id, projectId]);
 
@@ -58,6 +65,34 @@ export default function Board({ board, projectId, onShowNotification, onBoardDel
       console.error('Delete board error:', err);
       onShowNotification('Failed to delete board', 'error');
     }
+  };
+
+  const handleEditBoard = () => {
+    setIsEditing(true);
+    setEditedName(board.name);
+    setShowDropdown(false);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editedName.trim()) {
+      onShowNotification('Board name cannot be empty', 'error');
+      return;
+    }
+
+    try {
+      const updatedBoard = await updateBoard(board._id, { name: editedName.trim() });
+      onShowNotification('Board updated successfully', 'success');
+      onBoardUpdated && onBoardUpdated(updatedBoard.data);
+      setIsEditing(false);
+    } catch (err) {
+      console.error('Update board error:', err);
+      onShowNotification('Failed to update board', 'error');
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    setEditedName(board.name);
   };
 
   // Filter tasks based on search query and filters
@@ -113,8 +148,42 @@ export default function Board({ board, projectId, onShowNotification, onBoardDel
               className="p-4 cursor-grab active:cursor-grabbing"
             >
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-bold text-gray-900 text-lg">{board.name}</h3>
-                <div className="flex items-center space-x-2">
+                {isEditing ? (
+                  <div className="flex items-center space-x-2 flex-1">
+                    <input
+                      type="text"
+                      value={editedName}
+                      onChange={(e) => setEditedName(e.target.value)}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold text-gray-900"
+                      onKeyPress={(e) => {
+                        if (e.key === 'Enter') handleSaveEdit();
+                        if (e.key === 'Escape') handleCancelEdit();
+                      }}
+                      autoFocus
+                    />
+                    <button
+                      onClick={handleSaveEdit}
+                      className="p-2 bg-green-100 text-green-600 rounded-lg hover:bg-green-200 transition-colors"
+                      title="Save"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </button>
+                    <button
+                      onClick={handleCancelEdit}
+                      className="p-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors"
+                      title="Cancel"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                ) : (
+                  <h3 className="font-bold text-gray-900 text-lg">{board.name}</h3>
+                )}
+                <div className="flex items-center space-x-2 ml-2">
                   <span className="bg-gray-100 text-gray-600 text-xs font-medium px-2 py-1 rounded-full">
                     {filteredTasks.length} tasks
                   </span>
@@ -147,6 +216,18 @@ export default function Board({ board, projectId, onShowNotification, onBoardDel
                     {showDropdown && (
                       <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
                         <div className="py-1">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleEditBoard();
+                            }}
+                            className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center"
+                          >
+                            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            </svg>
+                            Edit Board
+                          </button>
                           <button
                             onClick={(e) => {
                               e.stopPropagation();

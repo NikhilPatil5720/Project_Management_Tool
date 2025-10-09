@@ -46,7 +46,6 @@ export default function TaskModal({
   };
 
   const loadMembers = async () => {
-    if (!projectId) return;
     setLoadingMembers(true);
     try {
       const res = await getProjectMembers(projectId);
@@ -62,7 +61,7 @@ export default function TaskModal({
   useEffect(() => { 
     loadComments();
     loadMembers();
-  }, [task._id, projectId]);
+  }, [task._id]);
 
   const submitComment = async (e) => {
     e.preventDefault();
@@ -274,10 +273,10 @@ export default function TaskModal({
               {loadingMembers ? (
                 <div className="text-sm text-gray-500 flex items-center gap-2">
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-                  Loading members...
+                  Loading users...
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-2 max-h-60 overflow-y-auto">
                   {projectMembers.map(member => (
                     <label key={member._id} className="flex items-center gap-3 p-2 rounded-xl hover:bg-gray-50/50 transition-colors cursor-pointer">
                       <input
@@ -289,7 +288,10 @@ export default function TaskModal({
                       <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center text-white text-sm font-medium">
                         {(member.name || member.email).charAt(0).toUpperCase()}
                       </div>
-                      <span className="text-gray-700 font-medium">{member.name || member.email}</span>
+                      <div className="flex flex-col">
+                        <span className="text-gray-700 font-medium">{member.name || member.email}</span>
+                        <span className="text-xs text-blue-600">Project Member</span>
+                      </div>
                     </label>
                   ))}
                   {projectMembers.length === 0 && (

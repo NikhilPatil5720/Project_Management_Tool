@@ -123,10 +123,12 @@ api.interceptors.response.use(
 export const getProjects = () => api.get('/projects');                  // Get all projects
 export const getProject = (id) => api.get(`/projects/${id}`);           // Get project by ID
 export const createProject = (payload) => api.post('/projects', payload); // Create project
+export const getDashboardStats = () => api.get('/dashboard/stats');     // Get dashboard statistics
 
 // Board APIs
 export const getBoards = (projectId) => api.get(`/projects/${projectId}/boards`);
 export const createBoard = (projectId, payload) => api.post(`/projects/${projectId}/boards`, payload);
+export const updateBoard = (boardId, payload) => api.put(`/boards/${boardId}`, payload);
 export const deleteBoard = (boardId) => api.delete(`/boards/${boardId}`);
 export const updateBoardOrder = (projectId, boardIds) => api.put(`/projects/${projectId}/boards/reorder`, { boardIds });
 
@@ -148,6 +150,9 @@ export const addComment = (taskId, payload) => api.post(`/tasks/${taskId}/commen
 
 // Member APIs
 export const getProjectMembers = (projectId) => api.get(`/projects/${projectId}/members`);
+export const addProjectMember = (projectId, payload) => api.post(`/projects/${projectId}/members`, payload);
+export const removeProjectMember = (projectId, userId) => api.delete(`/projects/${projectId}/members/${userId}`);
+export const searchUsers = (email) => api.get(`/projects/search-users?email=${encodeURIComponent(email)}`);
 
 // Auth APIs
 export const login = (payload) => api.post('/auth/login', payload);

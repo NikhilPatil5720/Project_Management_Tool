@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function TaskFilters({ 
+export default function TaskFilters({
   searchQuery,
   onSearchChange,
   priorityFilter,
@@ -9,7 +9,7 @@ export default function TaskFilters({
   onStatusChange,
   assigneeFilter,
   onAssigneeChange,
-  projectMembers
+  projectMembers = []
 }) {
   return (
     <div className="space-y-3">

@@ -52,3 +52,6 @@ export const authorize = (...roles) => {
     next();
   };
 };
+
+// Export verifyToken as an alias for the default auth middleware
+export const verifyToken = authMiddleware;

@@ -194,64 +194,103 @@
 // src/pages/Dashboard.jsx
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import api, { getProjects } from '../lib/api';
-import { initSocket, getSocket, disconnectSocket } from '../lib/socket';
+import { getDashboardStats } from '../lib/api';
+import { initSocket, disconnectSocket } from '../lib/socket';
 import NewProjectModal from '../components/NewProjectModal';
 
 export default function Dashboard() {
   const [projects, setProjects] = useState([]);
+  const [stats, setStats] = useState({
+    totalProjects: 0,
+    totalBoards: 0,
+    totalTasks: 0,
+    activeTasks: 0,
+    completedTasks: 0,
+    totalMembers: 0
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
 
-  const fetchProjects = useCallback(async () => {
-    setLoading(true); setError(null);
+  const fetchDashboardData = useCallback(async () => {
+    setLoading(true); 
+    setError(null);
     try {
-      const res = await getProjects();
-      setProjects(res.data || []);
+      const res = await getDashboardStats();
+      if (res.data.success) {
+        setStats(res.data.data);
+        setProjects(res.data.data.projects || []);
+      }
     } catch (err) {
-      console.error('Failed to fetch projects:', err);
-      setError(err.response?.data?.message || err.message || 'Failed to load projects');
+      console.error('Failed to fetch dashboard data:', err);
+      setError(err.response?.data?.message || err.message || 'Failed to load dashboard data');
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchProjects();
+    fetchDashboardData();
 
     const socket = initSocket();
-    socket.on('connect', () => console.log('socket connected', socket.id));
+    socket.on('connect', () => console.log('Dashboard socket connected', socket.id));
 
+    // Listen for real-time updates
     socket.on('project:created', (project) => {
-      setProjects(prev => {
-        if (prev.some(p => p._id === project._id)) return prev;
-        return [project, ...prev];
-      });
+      console.log('Project created:', project);
+      fetchDashboardData(); // Refresh all data
     });
 
     socket.on('project:updated', (updatedProject) => {
-      setProjects(prev => {
-        const idx = prev.findIndex(p => p._id === updatedProject._id);
-        if (idx === -1) return [updatedProject, ...prev];
-        const copy = [...prev];
-        copy[idx] = { ...copy[idx], ...updatedProject };
-        return copy;
-      });
+      console.log('Project updated:', updatedProject);
+      fetchDashboardData(); // Refresh all data
+    });
+
+    socket.on('board:created', (data) => {
+      console.log('Board created:', data);
+      fetchDashboardData(); // Refresh all data
+    });
+
+    socket.on('board:deleted', (data) => {
+      console.log('Board deleted:', data);
+      fetchDashboardData(); // Refresh all data
+    });
+
+    socket.on('task:created', (data) => {
+      console.log('Task created:', data);
+      fetchDashboardData(); // Refresh all data
+    });
+
+    socket.on('task:updated', (data) => {
+      console.log('Task updated:', data);
+      fetchDashboardData(); // Refresh all data
+    });
+
+    socket.on('task:deleted', (data) => {
+      console.log('Task deleted:', data);
+      fetchDashboardData(); // Refresh all data
+    });
+
+    socket.on('task:moved', (data) => {
+      console.log('Task moved:', data);
+      fetchDashboardData(); // Refresh all data
     });
 
     return () => {
       socket.off('project:created');
       socket.off('project:updated');
+      socket.off('board:created');
+      socket.off('board:deleted');
+      socket.off('task:created');
+      socket.off('task:updated');
+      socket.off('task:deleted');
+      socket.off('task:moved');
       disconnectSocket();
     };
-  }, [fetchProjects]);
+  }, [fetchDashboardData]);
 
   function handleProjectCreated(project) {
-    setProjects(prev => {
-      if (prev.some(p => p._id === project._id)) return prev;
-      return [project, ...prev];
-    });
+    fetchDashboardData(); // Refresh all dashboard data instead of just adding project
   }
 
   if (loading) {
@@ -313,7 +352,7 @@ export default function Dashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Total Projects</p>
-                <p className="text-3xl font-bold text-gray-900">{projects.length}</p>
+                <p className="text-3xl font-bold text-gray-900">{stats.totalProjects}</p>
               </div>
               <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
                 <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -326,12 +365,39 @@ export default function Dashboard() {
           <div className="bg-white/70 backdrop-blur-xl rounded-2xl p-6 border border-white/20 shadow-lg">
             <div className="flex items-center justify-between">
               <div>
+                <p className="text-sm font-medium text-gray-600">Total Boards</p>
+                <p className="text-3xl font-bold text-gray-900">{stats.totalBoards}</p>
+              </div>
+              <div className="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center">
+                <svg className="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h2a2 2 0 002-2z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white/70 backdrop-blur-xl rounded-2xl p-6 border border-white/20 shadow-lg">
+            <div className="flex items-center justify-between">
+              <div>
                 <p className="text-sm font-medium text-gray-600">Active Tasks</p>
-                <p className="text-3xl font-bold text-gray-900">
-                  {projects.reduce((total, project) => 
-                    total + (project.boards?.reduce((sum, board) => sum + (board.tasks?.length || 0), 0) || 0), 0
-                  )}
-                </p>
+                <p className="text-3xl font-bold text-gray-900">{stats.activeTasks}</p>
+              </div>
+              <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+                <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Additional Stats Row */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div className="bg-white/70 backdrop-blur-xl rounded-2xl p-6 border border-white/20 shadow-lg">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600">Completed Tasks</p>
+                <p className="text-3xl font-bold text-gray-900">{stats.completedTasks}</p>
               </div>
               <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
                 <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -344,12 +410,22 @@ export default function Dashboard() {
           <div className="bg-white/70 backdrop-blur-xl rounded-2xl p-6 border border-white/20 shadow-lg">
             <div className="flex items-center justify-between">
               <div>
+                <p className="text-sm font-medium text-gray-600">Total Tasks</p>
+                <p className="text-3xl font-bold text-gray-900">{stats.totalTasks}</p>
+              </div>
+              <div className="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center">
+                <svg className="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white/70 backdrop-blur-xl rounded-2xl p-6 border border-white/20 shadow-lg">
+            <div className="flex items-center justify-between">
+              <div>
                 <p className="text-sm font-medium text-gray-600">Team Members</p>
-                <p className="text-3xl font-bold text-gray-900">
-                  {projects.reduce((total, project) => 
-                    total + (project.members?.length || 0), 0
-                  )}
-                </p>
+                <p className="text-3xl font-bold text-gray-900">{stats.totalMembers}</p>
               </div>
               <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
                 <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -392,9 +468,31 @@ export default function Dashboard() {
                       {/* Project Header */}
                       <div className="flex items-start justify-between mb-4">
                         <div className="flex-1">
-                          <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-blue-700 transition-colors">
-                            {project.name}
-                          </h3>
+                          <div className="flex items-center justify-between mb-2">
+                            <h3 className="text-xl font-bold text-gray-900 group-hover:text-blue-700 transition-colors">
+                              {project.name}
+                            </h3>
+                            {/* Status Badge */}
+                            <div className="flex items-center space-x-2">
+                              {project.taskCount === 0 ? (
+                                <span className="px-2 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded-full">
+                                  Planning
+                                </span>
+                              ) : project.completedTaskCount === project.taskCount && project.taskCount > 0 ? (
+                                <span className="px-2 py-1 text-xs font-medium bg-green-100 text-green-700 rounded-full">
+                                  Completed
+                                </span>
+                              ) : project.completedTaskCount > 0 ? (
+                                <span className="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-700 rounded-full">
+                                  In Progress
+                                </span>
+                              ) : (
+                                <span className="px-2 py-1 text-xs font-medium bg-orange-100 text-orange-700 rounded-full">
+                                  Not Started
+                                </span>
+                              )}
+                            </div>
+                          </div>
                           <p className="text-gray-600 text-sm line-clamp-2">{project.description}</p>
                         </div>
                         <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl flex items-center justify-center text-white font-bold text-lg ml-4">
@@ -409,17 +507,35 @@ export default function Dashboard() {
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v6a2 2 0 002 2h2m8-8V7a2 2 0 00-2-2h-2m0 16h2a2 2 0 002-2v-6a2 2 0 00-2-2h-2m-8 0V5" />
                             </svg>
-                            <span>{project.boards?.length || 0} boards</span>
+                            <span>{project.boardCount || 0} boards</span>
                           </div>
                           <div className="flex items-center space-x-1">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
-                            <span>
-                              {project.boards?.reduce((sum, board) => sum + (board.tasks?.length || 0), 0) || 0} tasks
-                            </span>
+                            <span>{project.taskCount || 0} tasks</span>
+                          </div>
+                          <div className="flex items-center space-x-1">
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                            </svg>
+                            <span>{project.memberCount || 0} members</span>
                           </div>
                         </div>
+                        {/* Progress Bar */}
+                        {/* {project.taskCount > 0 && (
+                          <div className="flex items-center space-x-2">
+                            <div className="w-16 bg-gray-200 rounded-full h-2">
+                              <div 
+                                className="bg-green-500 h-2 rounded-full transition-all duration-300" 
+                                style={{ width: `${(project.completedTaskCount / project.taskCount) * 100}%` }}
+                              ></div>
+                            </div>
+                            <span className="text-xs text-gray-500">
+                              {Math.round((project.completedTaskCount / project.taskCount) * 100)}%
+                            </span>
+                          </div>
+                        )} */}
                       </div>
 
                       {/* Board Preview */}

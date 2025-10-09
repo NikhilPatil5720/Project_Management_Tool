@@ -1,13 +1,15 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { DragDropContext } from 'react-beautiful-dnd';
-import { getProject, getBoards, createBoard, moveTask } from '../lib/api';
+import { getProject, getBoards, createBoard, moveTask, getUserProfile } from '../lib/api';
 import Board from '../components/Board';
 import CreateBoardForm from '../components/CreateBoardForm';
 import DarkModeToggle from '../components/DarkModeToggle';
+import MemberManagementModal from '../components/MemberManagementModal';
 import { initSocket } from '../lib/socket';
 import OnlineUsers from '../components/OnlineUsers';
 import Notification from '../components/Notification';
+import { getToken } from '../utils/auth';
 import '../components/Notification.css';
 
 export default function ProjectPage() {
@@ -17,6 +19,8 @@ export default function ProjectPage() {
   const [loading, setLoading] = useState(true);
   const [onlineUsers, setOnlineUsers] = useState(new Set());
   const [notification, setNotification] = useState(null);
+  const [showMemberModal, setShowMemberModal] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -31,7 +35,19 @@ export default function ProjectPage() {
     }
   }, [projectId]);
 
-  useEffect(() => { loadAll(); }, [loadAll]);
+  const loadCurrentUser = useCallback(async () => {
+    try {
+      const res = await getUserProfile();
+      setCurrentUser(res.data);
+    } catch (err) {
+      console.error('Error loading user profile:', err);
+    }
+  }, []);
+
+  useEffect(() => { 
+    loadAll(); 
+    loadCurrentUser();
+  }, [loadAll, loadCurrentUser]);
 
   const showNotification = (message, type = 'info') => {
     console.log('Showing notification:', { message, type });
@@ -210,7 +226,10 @@ export default function ProjectPage() {
           </div>
           <div className="flex items-center gap-3">
             <OnlineUsers users={onlineUsers} projectMembers={project?.members} />
-            <button className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-lg hover:shadow-xl">
+            <button 
+              onClick={() => setShowMemberModal(true)}
+              className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+            >
               <svg className="w-4 h-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
               </svg>
@@ -253,6 +272,15 @@ export default function ProjectPage() {
           </div>
         </DragDropContext>
       </div>
+
+      {/* Member Management Modal */}
+      <MemberManagementModal
+        projectId={projectId}
+        isOpen={showMemberModal}
+        onClose={() => setShowMemberModal(false)}
+        onShowNotification={showNotification}
+        currentUser={currentUser}
+      />
     </div>
   );
 }

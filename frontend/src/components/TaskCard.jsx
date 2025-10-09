@@ -1,9 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { Draggable } from 'react-beautiful-dnd';
 import { getSocket } from '../lib/socket';
+import { getComments } from '../lib/api';
 
 export default function TaskCard({ task, projectId, onClick, index }) {
   const [currentTask, setCurrentTask] = useState(task);
+  const [commentCount, setCommentCount] = useState(0);
+
+  // Fetch comment count for this task
+  const fetchCommentCount = async () => {
+    try {
+      const res = await getComments(task._id);
+      setCommentCount(res.data.length || 0);
+    } catch (err) {
+      console.error('Failed to fetch comments:', err);
+      setCommentCount(0);
+    }
+  };
+
+  useEffect(() => {
+    setCurrentTask(task);
+    fetchCommentCount();
+  }, [task]);
 
   useEffect(() => {
     console.log('Task Data:', currentTask);
@@ -21,15 +39,27 @@ export default function TaskCard({ task, projectId, onClick, index }) {
       }
     };
 
+    // Listen for comment updates
+    const handleCommentUpdate = (event) => {
+      const { taskId } = event.detail;
+      if (taskId === task._id) {
+        fetchCommentCount(); // Refresh comment count
+      }
+    };
+
     // Listen for real-time updates
     window.addEventListener('task-updated', handleTaskUpdate);
     window.addEventListener('assignment-updated', handleAssignmentUpdate);
+    window.addEventListener('comment-added', handleCommentUpdate);
+    window.addEventListener('comment-deleted', handleCommentUpdate);
 
     return () => {
       window.removeEventListener('task-updated', handleTaskUpdate);
       window.removeEventListener('assignment-updated', handleAssignmentUpdate);
+      window.removeEventListener('comment-added', handleCommentUpdate);
+      window.removeEventListener('comment-deleted', handleCommentUpdate);
     };
-  }, [task._id]);
+  }, [task._id, fetchCommentCount]);
 
   const getPriorityColor = (priority) => {
     switch (priority) {
@@ -48,6 +78,26 @@ export default function TaskCard({ task, projectId, onClick, index }) {
       case 'medium': return 'bg-yellow-100 text-yellow-700 border-yellow-200';
       case 'low': return 'bg-blue-100 text-blue-700 border-blue-200';
       default: return 'bg-gray-100 text-gray-700 border-gray-200';
+    }
+  };
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case 'todo': return 'bg-gray-100 text-gray-700 border-gray-200';
+      case 'in-progress': return 'bg-blue-100 text-blue-700 border-blue-200';
+      case 'review': return 'bg-yellow-100 text-yellow-700 border-yellow-200';
+      case 'done': return 'bg-green-100 text-green-700 border-green-200';
+      default: return 'bg-gray-100 text-gray-700 border-gray-200';
+    }
+  };
+
+  const getStatusLabel = (status) => {
+    switch (status) {
+      case 'todo': return 'To Do';
+      case 'in-progress': return 'In Progress';
+      case 'review': return 'Review';
+      case 'done': return 'Done';
+      default: return 'Unknown';
     }
   };
 
@@ -78,6 +128,11 @@ export default function TaskCard({ task, projectId, onClick, index }) {
                 {currentTask.priority && (
                   <span className={`px-2 py-1 text-xs font-medium rounded-lg border ${getPriorityBadgeColor(currentTask.priority)}`}>
                     {currentTask.priority.charAt(0).toUpperCase() + currentTask.priority.slice(1)}
+                  </span>
+                )}
+                {currentTask.status && (
+                  <span className={`px-2 py-1 text-xs font-medium rounded-lg border ${getStatusColor(currentTask.status)}`}>
+                    {getStatusLabel(currentTask.status)}
                   </span>
                 )}
                 {currentTask.labels && currentTask.labels.slice(0, 2).map((label, index) => (
@@ -149,7 +204,7 @@ export default function TaskCard({ task, projectId, onClick, index }) {
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                     </svg>
-                    <span className="text-xs font-medium">0</span>
+                    <span className="text-xs font-medium">{commentCount}</span>
                   </div>
                 </div>
               </div>

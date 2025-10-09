@@ -10,6 +10,7 @@ import taskRoutes from './routes/tasks.js';
 import commentRoutes from './routes/comments.js';
 import userRoutes from './routes/users.js';
 import teamRoutes from './routes/teams.js';
+import dashboardRoutes from './routes/dashboard.js';
 
 const app = express();
 
@@ -18,6 +19,7 @@ app.use(express.json());
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/projects', boardRoutes); // boards endpoints use /api/:projectId/boards
 app.use('/api/boards', boardRoutes); // individual board operations use /api/boards/:boardId

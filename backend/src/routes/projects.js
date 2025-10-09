@@ -7,7 +7,10 @@ import {
   getProject, 
   getProjectMembers,
   getAllProjects,
-  getProjectAnalytics
+  getProjectAnalytics,
+  addProjectMember,
+  removeProjectMember,
+  searchUsers
 } from '../controllers/projectController.js';
 
 const router = express.Router();
@@ -16,10 +19,17 @@ const router = express.Router();
 router.get('/admin/all', auth, authorize('Admin'), getAllProjects);
 router.get('/admin/analytics', auth, authorize('Admin'), getProjectAnalytics);
 
+// User search route
+router.get('/search-users', auth, searchUsers);
+
 // Regular routes
 router.post('/', auth, createProject);
 router.get('/', auth, getUserProjects);
 router.get('/:id', auth, getProject);
 router.get('/:id/members', auth, getProjectMembers);
+
+// Member management routes
+router.post('/:id/members', auth, addProjectMember);
+router.delete('/:id/members/:userId', auth, removeProjectMember);
 
 export default router;
