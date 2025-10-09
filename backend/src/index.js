@@ -20,6 +20,7 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/projects', boardRoutes); // boards endpoints use /api/:projectId/boards
+app.use('/api/boards', boardRoutes); // individual board operations use /api/boards/:boardId
 app.use('/api/tasks', taskRoutes);
 app.use('/api', commentRoutes);
 app.use('/api/users', userRoutes);

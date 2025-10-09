@@ -26,3 +26,24 @@ export const createBoard = async (req, res) => {
     res.status(500).json({ message: 'Failed to create board' });
   }
 };
+
+export const deleteBoard = async (req, res) => {
+  try {
+    const { boardId } = req.params;
+    
+    // First delete all tasks in this board
+    await Task.deleteMany({ board: boardId });
+    
+    // Then delete the board
+    const board = await Board.findByIdAndDelete(boardId);
+    
+    if (!board) {
+      return res.status(404).json({ message: 'Board not found' });
+    }
+    
+    res.json({ message: 'Board and all its tasks deleted successfully' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Failed to delete board' });
+  }
+};

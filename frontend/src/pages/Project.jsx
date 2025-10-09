@@ -123,8 +123,32 @@ export default function ProjectPage() {
     setBoards(prev => [...prev, board]);
   };
 
-  if (loading) return <div className="p-6">Loading project…</div>;
-  if (!project) return <div className="p-6 text-red-600">Project not found</div>;
+  if (loading) return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="flex flex-col items-center space-y-4">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <p className="text-gray-600 font-medium">Loading project...</p>
+      </div>
+    </div>
+  );
+  
+  if (!project) return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="bg-red-50 border border-red-200 rounded-xl p-6 max-w-md">
+        <div className="flex items-center space-x-3">
+          <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+            <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h3 className="text-red-800 font-semibold">Project not found</h3>
+            <p className="text-red-600 text-sm">The project you're looking for doesn't exist or has been deleted.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 
   const handleDragEnd = async (result) => {
     const { destination, source, draggableId } = result;
@@ -147,9 +171,9 @@ export default function ProjectPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
+    <div className="min-h-screen">
       {notification && (
-        <div className="fixed top-4 right-4 z-50">
+        <div className="fixed top-20 right-4 z-50">
           <Notification
             key={Date.now()}
             message={notification.message}
@@ -163,20 +187,48 @@ export default function ProjectPage() {
         </div>
       )}
 
-      <div className="p-4 md:p-6">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+      {/* Project Header */}
+      <div className="px-6 py-4 bg-white/80 backdrop-blur-xl border-b border-white/20 shadow-sm">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div className="flex-1">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{project.name}</h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400">{project.description}</p>
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl flex items-center justify-center text-white font-bold text-lg">
+                {project.name.charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">{project.name}</h1>
+                {project.description && (
+                  <p className="text-sm text-gray-600 mt-1">{project.description}</p>
+                )}
+              </div>
+              <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                </svg>
+              </button>
+            </div>
           </div>
           <div className="flex items-center gap-3">
             <OnlineUsers users={onlineUsers} projectMembers={project?.members} />
-            <DarkModeToggle />
+            <button className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-lg hover:shadow-xl">
+              <svg className="w-4 h-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
+              </svg>
+              Invite Team
+            </button>
+            <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+              <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+              </svg>
+            </button>
           </div>
         </div>
+      </div>
 
+      {/* Board Content */}
+      <div className="h-[calc(100vh-100px)] overflow-x-auto bg-gray-50">
         <DragDropContext onDragEnd={handleDragEnd}>
-          <div className="flex gap-4 overflow-x-auto pb-6">
+          <div className="flex gap-4 p-6 min-h-full">
             {boards.map(board => (
               <Board
                 key={board._id}
@@ -186,14 +238,17 @@ export default function ProjectPage() {
               />
             ))}
 
-            <div className="min-w-[280px] p-3">
-              <CreateBoardForm
-                projectId={projectId}
-                onCreated={(board) => {
-                  handleBoardCreated(board);
-                  showNotification(`Board "${board.name}" created successfully`, 'success');
-                }}
-              />
+            {/* Add List Button */}
+            <div className="flex-shrink-0 w-80">
+              <div className="bg-white/70 backdrop-blur-xl rounded-2xl border border-white/20 shadow-lg hover:bg-white/80 transition-all duration-200">
+                <CreateBoardForm
+                  projectId={projectId}
+                  onCreated={(board) => {
+                    handleBoardCreated(board);
+                    showNotification(`Board "${board.name}" created successfully`, 'success');
+                  }}
+                />
+              </div>
             </div>
           </div>
         </DragDropContext>

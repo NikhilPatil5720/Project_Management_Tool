@@ -127,6 +127,8 @@ export const createProject = (payload) => api.post('/projects', payload); // Cre
 // Board APIs
 export const getBoards = (projectId) => api.get(`/projects/${projectId}/boards`);
 export const createBoard = (projectId, payload) => api.post(`/projects/${projectId}/boards`, payload);
+export const deleteBoard = (boardId) => api.delete(`/boards/${boardId}`);
+export const updateBoardOrder = (projectId, boardIds) => api.put(`/projects/${projectId}/boards/reorder`, { boardIds });
 
 // Task APIs
 export const getTasksForBoard = (boardId) => api.get(`/tasks/board/${boardId}`);
