@@ -16,7 +16,7 @@ export default function Layout({ children }){
           <div className="flex items-center justify-between h-16">
             {/* Left Section - Logo & Navigation */}
             <div className="flex items-center space-x-8">
-              <Link to="/" className="flex items-center space-x-3 group">
+              <Link to={userRole === 'Admin' ? '/admin' : '/'} className="flex items-center space-x-3 group">
                 <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-xl transition-all duration-300">
                   <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v6a2 2 0 002 2h2m8-8V7a2 2 0 00-2-2h-2m0 16h2a2 2 0 002-2v-6a2 2 0 00-2-2h-2m-8 0V5" />
@@ -30,9 +30,9 @@ export default function Layout({ children }){
               {user && (
                 <nav className="hidden md:flex items-center space-x-6">
                   <Link 
-                    to="/" 
+                    to={userRole === 'Admin' ? '/admin' : '/'} 
                     className={`px-4 py-2 rounded-xl font-medium transition-all duration-200 ${
-                      location.pathname === '/' 
+                      (location.pathname === '/' || (userRole === 'Admin' && location.pathname === '/admin')) 
                         ? 'bg-blue-100 text-blue-700 shadow-sm' 
                         : 'text-gray-600 hover:text-blue-700 hover:bg-blue-50'
                     }`}
@@ -51,7 +51,7 @@ export default function Layout({ children }){
                   </Link>
                   {userRole === 'Admin' && (
                     <Link 
-                      to="/admin/users" 
+                      to="/admin" 
                       className={`px-4 py-2 rounded-xl font-medium transition-all duration-200 ${
                         location.pathname.includes('/admin') 
                           ? 'bg-purple-100 text-purple-700 shadow-sm' 
@@ -87,6 +87,18 @@ export default function Layout({ children }){
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 17h5l-5 5-5-5h5V12h-5l5-5 5 5h-5v5z" />
                     </svg>
                     <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
+                  </button>
+
+                  {/* Logout Button */}
+                  <button 
+                    onClick={() => { logout(); window.location.href='/login'; }}
+                    className="inline-flex items-center px-3 py-2 md:px-4 md:py-2 bg-gradient-to-r from-red-500 to-red-600 text-white font-medium rounded-xl hover:from-red-600 hover:to-red-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 group"
+                    title="Sign Out"
+                  >
+                    <svg className="w-4 h-4 md:mr-2 group-hover:rotate-12 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span className="hidden md:inline">Logout</span>
                   </button>
 
                   {/* User Menu */}
@@ -127,7 +139,7 @@ export default function Layout({ children }){
                           </Link>
                           {userRole === 'Admin' && (
                             <Link 
-                              to="/admin/users" 
+                              to="/admin" 
                               className="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-purple-50 transition-colors"
                               onClick={() => setShowUserMenu(false)}
                             >
@@ -188,5 +200,4 @@ export default function Layout({ children }){
       </main>
     </div>
   );
-}
 }

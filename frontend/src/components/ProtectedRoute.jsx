@@ -11,8 +11,12 @@ export default function ProtectedRoute({ children, requiredRole }){
   }
 
   if (requiredRole && userRole !== requiredRole) {
-    // Redirect to dashboard or a forbidden page if role doesn't match
-    return <Navigate to="/" replace />; 
+    // Redirect based on user role when access is denied
+    if (userRole === 'Admin') {
+      return <Navigate to="/admin" replace />;
+    } else {
+      return <Navigate to="/dashboard" replace />;
+    }
   }
 
   return children;

@@ -1,202 +1,9 @@
-// import React, { useEffect } from 'react';
-// import { initSocket, getSocket, disconnectSocket } from '../lib/socket';
-
-// export default function Dashboard(){
-//   useEffect(()=>{
-//     const socket = initSocket();
-//     socket.on('connect', ()=> console.log('socket connected', socket.id));
-//     socket.on('disconnect', ()=> console.log('socket disconnected'));
-//     return ()=> disconnectSocket();
-//   }, []);
-
-//   return (
-//     <div>
-//       <h1 className="text-2xl font-semibold mb-4">Dashboard</h1>
-//       <div className="bg-white p-4 rounded shadow">
-//         This is a placeholder dashboard. Next steps: fetch projects, show boards & tasks, implement board route.
-//       </div>
-//     </div>
-//   );
-// }
-
-
-
-
-
-
-
-
-
-// // src/pages/Dashboard.jsx
-// import React, { useEffect, useState, useCallback } from 'react';
-// import { Link } from 'react-router-dom';
-// import api, { getProjects } from '../lib/api';
-// import { initSocket, getSocket, disconnectSocket } from '../lib/socket';
-
-// export default function Dashboard() {
-//   const [projects, setProjects] = useState([]);
-//   const [loading, setLoading] = useState(true);
-//   const [error, setError] = useState(null);
-
-//   // fetch projects from backend
-//   const fetchProjects = useCallback(async () => {
-//     setLoading(true);
-//     setError(null);
-//     try {
-//       const res = await getProjects(); // uses api.get('/projects')
-//       // If your API returns { data: projects } or { projects }, adapt accordingly.
-//       // Here we expect res.data to be an array of projects.
-//       setProjects(res.data || []);
-//     } catch (err) {
-//       console.error('Failed to fetch projects:', err);
-//       setError(err.response?.data?.message || err.message || 'Failed to load projects');
-//     } finally {
-//       setLoading(false);
-//     }
-//   }, []);
-
-//   useEffect(() => {
-//     // fetch immediately
-//     fetchProjects();
-
-//     // init socket and listen for events
-//     const socket = initSocket();
-//     socket.on('connect', () => {
-//       console.log('socket connected', socket.id);
-//     });
-
-//     // Example server events — adapt names to your backend:
-//     socket.on('project:updated', (updatedProject) => {
-//       // Replace or merge the updated project in state
-//       setProjects(prev => {
-//         const idx = prev.findIndex(p => p._id === updatedProject._id);
-//         if (idx === -1) return [updatedProject, ...prev]; // new project
-//         const copy = [...prev];
-//         copy[idx] = { ...copy[idx], ...updatedProject };
-//         return copy;
-//       });
-//     });
-
-//     socket.on('task:created', ({ projectId, boardId, task }) => {
-//       // Insert the new task into appropriate board
-//       setProjects(prev => prev.map(p => {
-//         if (p._id !== projectId) return p;
-//         return {
-//           ...p,
-//           boards: (p.boards || []).map(b => {
-//             if (b._id !== boardId) return b;
-//             return { ...b, tasks: [...(b.tasks || []), task] };
-//           })
-//         };
-//       }));
-//     });
-
-//     socket.on('task:moved', ({ projectId, fromBoardId, toBoardId, taskId, task }) => {
-//       // Move task between boards optimistically (server will also emit project:updated)
-//       setProjects(prev => prev.map(p => {
-//         if (p._id !== projectId) return p;
-//         const boards = (p.boards || []).map(b => {
-//           if (b._id === fromBoardId) {
-//             return { ...b, tasks: (b.tasks || []).filter(t => t._id !== taskId) };
-//           }
-//           if (b._id === toBoardId) {
-//             return { ...b, tasks: [...(b.tasks || []), task] };
-//           }
-//           return b;
-//         });
-//         return { ...p, boards };
-//       }));
-//     });
-
-//     socket.on('disconnect', () => {
-//       console.log('socket disconnected');
-//     });
-
-//     // cleanup on unmount
-//     return () => {
-//       socket.off('project:updated');
-//       socket.off('task:created');
-//       socket.off('task:moved');
-//       disconnectSocket();
-//     };
-//   }, [fetchProjects]);
-
-//   if (loading) return <div className="text-center py-10">Loading projects…</div>;
-//   if (error) return <div className="text-red-500">Error: {error}</div>;
-
-//   return (
-//     <div>
-//       <div className="flex items-center justify-between mb-6">
-//         <h1 className="text-2xl font-semibold">Dashboard</h1>
-//         <Link to="/projects/new" className="text-sm bg-blue-600 text-white px-3 py-1 rounded">New Project</Link>
-//       </div>
-
-//       {projects.length === 0 ? (
-//         <div className="bg-white p-6 rounded shadow">No projects found. Create one to get started.</div>
-//       ) : (
-//         <div className="grid md:grid-cols-2 gap-6">
-//           {projects.map(project => (
-//             <div key={project._id} className="bg-white p-4 rounded shadow">
-//               <div className="flex justify-between items-start">
-//                 <div>
-//                   <h2 className="text-lg font-semibold">{project.name}</h2>
-//                   <p className="text-sm text-slate-600">{project.description}</p>
-//                 </div>
-//                 <Link to={`/projects/${project._id}`} className="text-sm text-blue-600">Open</Link>
-//               </div>
-
-//               {/* Boards */}
-//               <div className="mt-4 space-y-3">
-//                 {Array.isArray(project.boards) && project.boards.length > 0 ? (
-//                   <div className="flex gap-3 overflow-x-auto py-1">
-//                     {project.boards.map(board => (
-//                       <div key={board._id} className="min-w-[200px] border rounded p-2 bg-slate-50">
-//                         <div className="flex justify-between items-center mb-2">
-//                           <strong>{board.name}</strong>
-//                           <span className="text-xs text-slate-500">{(board.tasks||[]).length}</span>
-//                         </div>
-//                         <div className="space-y-2">
-//                           {(board.tasks || []).slice(0,4).map(task => (
-//                             <div key={task._id} className="bg-white rounded p-2 text-sm shadow-sm">
-//                               {task.title}
-//                             </div>
-//                           ))}
-//                           {(board.tasks || []).length > 4 && (
-//                             <div className="text-xs text-slate-500 mt-1">+{(board.tasks||[]).length - 4} more</div>
-//                           )}
-//                         </div>
-//                       </div>
-//                     ))}
-//                   </div>
-//                 ) : (
-//                   <div className="text-sm text-slate-500">No boards yet</div>
-//                 )}
-//               </div>
-//             </div>
-//           ))}
-//         </div>
-//       )}
-//     </div>
-//   );
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-// src/pages/Dashboard.jsx
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { getDashboardStats } from '../lib/api';
 import { initSocket, disconnectSocket } from '../lib/socket';
 import NewProjectModal from '../components/NewProjectModal';
+import LogoutButton from '../components/LogoutButton';
 
 export default function Dashboard() {
   const [projects, setProjects] = useState([]);
@@ -334,15 +141,27 @@ export default function Dashboard() {
               <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome back! 👋</h1>
               <p className="text-gray-600">Manage your projects and track progress in one place</p>
             </div>
-            <button 
-              onClick={() => setModalOpen(true)}
-              className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
-            >
-              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-              </svg>
-              Create New Project
-            </button>
+            <div className="flex items-center space-x-4">
+              <Link 
+                to="/profile"
+                className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-purple-700 hover:to-indigo-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
+              >
+                <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                MY Profile
+              </Link>
+              <button 
+                onClick={() => setModalOpen(true)}
+                className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
+              >
+                <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                </svg>
+                Create New Project
+              </button>
+              <LogoutButton />
+            </div>
           </div>
         </div>
 

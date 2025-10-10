@@ -27,7 +27,13 @@ export default function Login(){
       const res = await api.post('/auth/login', form);
       const { token, user, role } = res.data;
       saveAuth(token, user, role);
-      window.location.href = '/';
+      
+      // Redirect based on user role
+      if (role === 'Admin') {
+        window.location.href = '/admin';
+      } else {
+        window.location.href = '/';
+      }
     } catch (err) {
       setError(err.response?.data?.message || err.message);
     } finally { setLoading(false); }

@@ -186,7 +186,7 @@ export default function ProjectPage() {
         // Reload boards to reflect the change
         setTimeout(() => {
           loadAll();
-        }, 100); // A small delay to allow the drop animation to complete
+        }, 100); 
       } catch (err) {
         console.error('Move task error', err);
         showNotification('Failed to move task', 'error');

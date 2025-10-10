@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { getUserProfile, updateUserProfile, changePassword } from '../lib/api';
-import { getUserRole } from '../utils/auth'; // Import getUserRole
-
+import { getUserRole } from '../utils/auth'; 
 const UserProfile = () => {
   const [user, setUser] = useState({ name: '', email: '' });
   const [passwords, setPasswords] = useState({ oldPassword: '', newPassword: '' });
   const [message, setMessage] = useState('');
-  const userRole = getUserRole(); // Get the user's role
+  const userRole = getUserRole(); 
 
   useEffect(() => {
     const fetchUserProfile = async () => {

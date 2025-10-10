@@ -1,4 +1,3 @@
-// src/components/CreateBoardForm.jsx
 import React, { useState } from 'react';
 import { createBoard } from '../lib/api';
 
