@@ -1,8 +1,5 @@
-<<<<<<< HEAD
-# Project Management Tool 🚀
-=======
+
 # ProjectFlow - Project Management Tool 🚀
->>>>>>> 4079c0ac41d7a62bcc26c9cd2021ed32d8ea00ed
 
 A modern, full-stack project management application built with React, Node.js, and MongoDB. Features real-time collaboration, beautiful glass-morphism UI, role-based access control, and comprehensive project tracking capabilities.
 
@@ -203,6 +200,49 @@ Project_Management_Tool/
 ### Comments
 - `GET /api/tasks/:taskId/comments` - Get task comments
 - `POST /api/tasks/:taskId/comments` - Add task comment
+
+
+
+# example credentials : 
+                        admin-admin@example.com 
+                        pass:admin123
+                        User: demo@gmail.com
+                        pass : 1234567
+### Snapshots
+
+## User Dashboard
+<img width="2825" height="1531" alt="UserDashboard" src="https://github.com/user-attachments/assets/b9d0540e-f30c-4420-888a-c7087e3d872a" />
+
+
+## Profile
+<img width="2879" height="1514" alt="Myprofile" src="https://github.com/user-attachments/assets/ce6d07ca-885b-4c17-bf52-fbda8a481fa0" />
+
+
+## Boards
+<img width="2856" height="1331" alt="Notify" src="https://github.com/user-attachments/assets/e3ede7b7-94f5-475a-9691-5206276e04ce" />
+
+
+## Tasks
+<img width="1613" height="1372" alt="Tasks" src="https://github.com/user-attachments/assets/436d6fb1-58b0-49f3-882a-7c413eeffaba" />
+
+
+## Admin Dashboard
+<img width="2879" height="1428" alt="admin dashboard" src="https://github.com/user-attachments/assets/23daccfd-7675-41c0-aae0-4b028a558a1a" />
+
+
+## Admin Analysis  
+<img width="2840" height="1502" alt="analytic overview" src="https://github.com/user-attachments/assets/8c51edff-ec15-4b50-9128-7204f9c1b397" />
+
+
+## Admin All Projects
+<img width="2825" height="1441" alt="allprojects" src="https://github.com/user-attachments/assets/6d7688e0-9c5a-496a-a4fc-8740b0d36a39" />
+
+
+## User Management
+<img width="2874" height="1384" alt="usermanagement" src="https://github.com/user-attachments/assets/3ece1634-04b5-4001-8616-7ff08dffcad5" />
+
+
+
 
 ## 👥 User Roles
 
