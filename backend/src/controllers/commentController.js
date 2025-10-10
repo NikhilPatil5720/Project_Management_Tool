@@ -1,4 +1,3 @@
-// src/controllers/commentController.js
 import Comment from '../models/Comment.js';
 
 export const getComments = async (req, res) => {

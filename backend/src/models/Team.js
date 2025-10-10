@@ -1,4 +1,3 @@
-// src/models/Team.js
 import mongoose from 'mongoose';
 
 const TeamSchema = new mongoose.Schema({

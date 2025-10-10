@@ -1,4 +1,3 @@
-// src/models/Project.js
 import mongoose from 'mongoose';
 
 const MemberSchema = new mongoose.Schema({

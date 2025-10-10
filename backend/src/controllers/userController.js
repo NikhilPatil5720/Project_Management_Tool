@@ -77,7 +77,7 @@ const getUsers = asyncHandler(async (req, res) => {
 });
 
 // @desc    Update user role
-// @route   PUT /api/users/:id/role
+// @route   PUT /api/users/:id
 // @access  Private/Admin
 const updateUserRole = asyncHandler(async (req, res) => {
   const user = await User.findById(req.params.id);
@@ -104,8 +104,14 @@ const deleteUser = asyncHandler(async (req, res) => {
   const user = await User.findById(req.params.id);
 
   if (user) {
-    await user.remove();
-    res.json({ message: 'User removed' });
+    // Check if user is trying to delete themselves
+    if (user._id.toString() === req.user._id.toString()) {
+      res.status(400);
+      throw new Error('You cannot delete yourself');
+    }
+
+    await User.findByIdAndDelete(req.params.id);
+    res.json({ message: 'User removed successfully' });
   } else {
     res.status(404);
     throw new Error('User not found');

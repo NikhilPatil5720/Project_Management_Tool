@@ -1,4 +1,3 @@
-// src/routes/tasks.js
 import express from 'express';
 import auth from '../middleware/auth.js';
 import multer from 'multer';

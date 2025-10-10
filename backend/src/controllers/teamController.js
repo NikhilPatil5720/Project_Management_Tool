@@ -1,9 +1,7 @@
-// src/controllers/teamController.js
 import Team from '../models/Team.js';
 import User from '../models/User.js';
 import asyncHandler from 'express-async-handler';
 
-// @desc    Create a new team
 // @route   POST /api/teams
 // @access  Private (Admin only)
 export const createTeam = asyncHandler(async (req, res) => {
@@ -43,7 +41,6 @@ export const createTeam = asyncHandler(async (req, res) => {
   res.status(201).json(populatedTeam);
 });
 
-// @desc    Get all teams
 // @route   GET /api/teams
 // @access  Private (Admin only)
 export const getTeams = asyncHandler(async (req, res) => {
@@ -56,7 +53,6 @@ export const getTeams = asyncHandler(async (req, res) => {
   res.json(teams);
 });
 
-// @desc    Get single team
 // @route   GET /api/teams/:id
 // @access  Private
 export const getTeam = asyncHandler(async (req, res) => {
@@ -72,7 +68,6 @@ export const getTeam = asyncHandler(async (req, res) => {
   res.json(team);
 });
 
-// @desc    Update team
 // @route   PUT /api/teams/:id
 // @access  Private (Admin only)
 export const updateTeam = asyncHandler(async (req, res) => {
@@ -113,7 +108,6 @@ export const updateTeam = asyncHandler(async (req, res) => {
   res.json(populatedTeam);
 });
 
-// @desc    Delete team (soft delete)
 // @route   DELETE /api/teams/:id
 // @access  Private (Admin only)
 export const deleteTeam = asyncHandler(async (req, res) => {
@@ -129,7 +123,6 @@ export const deleteTeam = asyncHandler(async (req, res) => {
   res.json({ message: 'Team deleted successfully' });
 });
 
-// @desc    Add member to team
 // @route   POST /api/teams/:id/members
 // @access  Private (Admin or Team Leader)
 export const addTeamMember = asyncHandler(async (req, res) => {

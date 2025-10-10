@@ -1,4 +1,3 @@
-// src/controllers/boardController.js
 import Board from '../models/Board.js';
 import Task from '../models/Task.js';
 

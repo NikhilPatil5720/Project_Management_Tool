@@ -1,4 +1,3 @@
-// src/routes/teams.js
 import express from 'express';
 import auth, { authorize } from '../middleware/auth.js';
 import {

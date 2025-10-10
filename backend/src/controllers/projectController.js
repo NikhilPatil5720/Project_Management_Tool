@@ -45,17 +45,20 @@ export const getProjectMembers = async (req, res) => {
     }
 
     // Only project members can see other members
-    const isMember = project.members.some(m => m.user._id.toString() === req.user._id.toString());
+    const isMember = project.members.some(m => m.user && m.user._id.toString() === req.user._id.toString());
     if (!isMember) {
       return res.status(403).json({ message: 'Not authorized' });
     }
 
-    const members = project.members.map(m => ({
-      _id: m.user._id,
-      name: m.user.name,
-      email: m.user.email,
-      role: m.role
-    }));
+    // Filter out members with null users and map to response format
+    const members = project.members
+      .filter(m => m.user) // Filter out null user references
+      .map(m => ({
+        _id: m.user._id,
+        name: m.user.name,
+        email: m.user.email,
+        role: m.role
+      }));
 
     res.json(members);
   } catch (err) {
@@ -80,9 +83,10 @@ export const getAllProjects = async (req, res) => {
         const boardIds = boards.map(board => board._id);
         
         const totalTasks = await Task.countDocuments({ board: { $in: boardIds } });
+        // Count tasks with status 'done' instead of just checking board position
         const completedTasks = await Task.countDocuments({ 
           board: { $in: boardIds }, 
-          status: 'Done' 
+          status: 'done' 
         });
 
         return {
@@ -130,9 +134,10 @@ export const getProjectAnalytics = async (req, res) => {
       const boardIds = boards.map(board => board._id);
       
       const projectTotalTasks = await Task.countDocuments({ board: { $in: boardIds } });
+      // Count tasks with status 'done' instead of just checking board position
       const projectCompletedTasks = await Task.countDocuments({ 
         board: { $in: boardIds }, 
-        status: 'Done' 
+        status: 'done' 
       });
 
       totalTasks += projectTotalTasks;
@@ -182,7 +187,7 @@ export const addProjectMember = async (req, res) => {
 
     // Check if current user is project admin
     const isAdmin = project.members.some(m => 
-      m.user._id.toString() === req.user._id.toString() && m.role === 'admin'
+      m.user && m.user._id.toString() === req.user._id.toString() && m.role === 'admin'
     );
     if (!isAdmin) {
       return res.status(403).json({ message: 'Only project admins can add members' });
@@ -196,7 +201,7 @@ export const addProjectMember = async (req, res) => {
 
     // Check if user is already a member
     const isAlreadyMember = project.members.some(m => 
-      m.user._id.toString() === userToAdd._id.toString()
+      m.user && m.user._id.toString() === userToAdd._id.toString()
     );
     if (isAlreadyMember) {
       return res.status(400).json({ message: 'User is already a project member' });
@@ -208,11 +213,13 @@ export const addProjectMember = async (req, res) => {
 
     // Return updated member list
     const updatedProject = await Project.findById(projectId).populate('members.user', 'name email');
-    const members = updatedProject.members.map(m => ({
-      _id: m.user._id,
-      name: m.user.name,
-      email: m.user.email,
-      role: m.role
+    const members = updatedProject.members
+      .filter(m => m.user) // Filter out null user references
+      .map(m => ({
+        _id: m.user._id,
+        name: m.user.name,
+        email: m.user.email,
+        role: m.role
     }));
 
     res.json({ message: 'Member added successfully', members });
@@ -237,7 +244,7 @@ export const removeProjectMember = async (req, res) => {
 
     // Check if current user is project admin
     const isAdmin = project.members.some(m => 
-      m.user._id.toString() === req.user._id.toString() && m.role === 'admin'
+      m.user && m.user._id.toString() === req.user._id.toString() && m.role === 'admin'
     );
     if (!isAdmin) {
       return res.status(403).json({ message: 'Only project admins can remove members' });
@@ -249,7 +256,7 @@ export const removeProjectMember = async (req, res) => {
     }
 
     // Check if member exists
-    const memberIndex = project.members.findIndex(m => m.user._id.toString() === userId);
+    const memberIndex = project.members.findIndex(m => m.user && m.user._id.toString() === userId);
     if (memberIndex === -1) {
       return res.status(404).json({ message: 'Member not found in this project' });
     }
@@ -260,12 +267,14 @@ export const removeProjectMember = async (req, res) => {
 
     // Return updated member list
     const updatedProject = await Project.findById(projectId).populate('members.user', 'name email');
-    const members = updatedProject.members.map(m => ({
-      _id: m.user._id,
-      name: m.user.name,
-      email: m.user.email,
-      role: m.role
-    }));
+    const members = updatedProject.members
+      .filter(m => m.user) // Filter out null user references
+      .map(m => ({
+        _id: m.user._id,
+        name: m.user.name,
+        email: m.user.email,
+        role: m.role
+      }));
 
     res.json({ message: 'Member removed successfully', members });
   } catch (err) {
@@ -293,6 +302,39 @@ export const searchUsers = async (req, res) => {
     res.json(users);
   } catch (err) {
     console.error('Error in searchUsers:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+// @desc    Delete a project (Admin only)
+// @route   DELETE /api/projects/admin/:id
+// @access  Private/Admin
+export const deleteProject = async (req, res) => {
+  try {
+    const project = await Project.findById(req.params.id);
+    
+    if (!project) {
+      return res.status(404).json({ message: 'Project not found' });
+    }
+
+    // Delete all boards associated with this project
+    const boards = await Board.find({ project: req.params.id });
+    const boardIds = boards.map(board => board._id);
+
+    // Delete all tasks in those boards
+    if (boardIds.length > 0) {
+      await Task.deleteMany({ board: { $in: boardIds } });
+    }
+
+    // Delete all boards
+    await Board.deleteMany({ project: req.params.id });
+
+    // Delete the project
+    await Project.findByIdAndDelete(req.params.id);
+
+    res.json({ message: 'Project and all associated data deleted successfully' });
+  } catch (err) {
+    console.error('Error in deleteProject:', err);
     res.status(500).json({ message: 'Server error' });
   }
 };
