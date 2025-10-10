@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 # Project Management Tool 🚀
+=======
+# ProjectFlow - Project Management Tool 🚀
+>>>>>>> 4079c0ac41d7a62bcc26c9cd2021ed32d8ea00ed
 
 A modern, full-stack project management application built with React, Node.js, and MongoDB. Features real-time collaboration, beautiful glass-morphism UI, role-based access control, and comprehensive project tracking capabilities.
 
